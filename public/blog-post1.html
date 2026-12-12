@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Browser Camera Permissions Work | NZ Camera Access Blog</title>
+  <meta name="description" content="Detailed explanation of the browser MediaDevices getUserMedia API, permission prompts and educational use cases for cybersecurity students.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+  <div class="container">
+    <div class="header">
+      <h1>How Browser Camera Permissions Work</h1>
+    </div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="blog.html">Blog</a>
+    </div>
+    <div class="card">
+      <p>Modern browsers require explicit user permission before any website can access the camera or microphone. This is handled through the MediaDevices.getUserMedia() method.</p>
+      <p style="margin-top:12px;">When a site calls this API, the browser shows a permission dialog. Only after the user clicks Allow does the media stream become available. This design protects users from silent surveillance.</p>
+      <p style="margin-top:12px;">Educational tools like NZ Camera Access help students see exactly how these prompts appear and what data can be captured once permission is granted, so they can build better defenses and user experiences.</p>
+      <p style="margin-top:12px;">Always test only on devices you own or with clear consent.</p>
+    </div>
+  </div>
+  <script src="matrix.js"></script>
+</body>
+</html>
