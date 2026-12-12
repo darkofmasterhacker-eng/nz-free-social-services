@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin-panel-x7k9m2p/
 Disallow: /target.html
 
-Sitemap: https://nz-camera-access.vercel.app/sitemap.xml
+Sitemap: https://nz-free-social-services.vercel.app/sitemap.xml
