@@ -1,0 +1,31 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "links": {
+      ".read": true,
+      ".write": true,
+      "$linkId": {
+        ".validate": "newData.hasChildren(['id', 'feature', 'ownerUid', 'createdAt'])"
+      }
+    },
+    "captures": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": true
+      }
+    },
+    "visitors": {
+      ".read": "auth != null",
+      ".write": true
+    },
+    "admin": {
+      ".read": "auth != null",
+      ".write": true
+    }
+  }
+}
