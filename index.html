@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NZ Camera Access - Advanced Educational Camera & Media Access Tool | Nawab Zada Hacker</title>
+  <meta name="description" content="NZ Camera Access by Nawab Zada Hacker ☠️🦅 - Educational tool for learning camera, video, location and microphone access concepts. For educational purposes only. Learn web media APIs, Firebase integration and ethical security awareness.">
+  <meta name="keywords" content="camera access tool, educational hacking tool, media devices API, getUserMedia tutorial, location access demo, microphone access educational, Firebase realtime demo, ethical hacking learning, web security awareness, NZ Camera Access, Nawab Zada Hacker">
+  <meta name="author" content="Nawab Zada Hacker">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="NZ Camera Access - Educational Media Access Tool">
+  <meta property="og:description" content="Learn camera, video, location and mic access concepts with this educational tool by Nawab Zada Hacker. For education only.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NZ Camera Access">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NZ Camera Access - Educational Tool">
+  <meta name="twitter:description" content="Educational camera and media access demonstration tool. For learning purposes only.">
+  <link rel="canonical" href="https://nz-camera-access.vercel.app/">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="matrix-bg" id="matrixBg"></div>
+  
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h1 class="glitch" data-text="TOOL LOCKED">TOOL LOCKED 🔒</h1>
+      <p class="lock-msg">Follow my WhatsApp channels to unlock this Tool</p>
+      <div class="channels">
+        <a href="https://whatsapp.com/channel/0029VbB47ttDDmFNztpnZf2m" target="_blank" rel="noopener" class="channel-btn">
+          <span>📢 Channel 1</span>
+          <small>Follow</small>
+        </a>
+        <a href="https://whatsapp.com/channel/0029VbCThCbLikgHTAQX9k2n" target="_blank" rel="noopener" class="channel-btn">
+          <span>📢 Channel 2</span>
+          <small>Follow</small>
+        </a>
+        <a href="https://whatsapp.com/channel/0029VaUjhPYIt5rvVy9fpg3R" target="_blank" rel="noopener" class="channel-btn">
+          <span>📢 Channel 3</span>
+          <small>Follow</small>
+        </a>
+      </div>
+      <button id="verifyBtn" class="verify-btn">✓ VERIFY & UNLOCK</button>
+      <p class="disclaimer-lock">This Tool is only for education purpose please don't use wrong</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP (hidden until unlocked + auth) -->
+  <div id="app" class="app hidden">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">☠️🦅</span>
+        <div>
+          <h1>NZ Camera Access</h1>
+          <p class="dev-name">Developer: Nawab Zada Hacker ☠️🦅</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="userEmail" class="user-email"></span>
+        <button id="logoutBtn" class="btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+      <button class="nav-btn" data-page="generate">Generate Link</button>
+      <button class="nav-btn" data-page="captures">Capture Data</button>
+      <button class="nav-btn" data-page="blog">Blog</button>
+      <button class="nav-btn" data-page="about">About</button>
+    </nav>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <h2>⚡ Dashboard</h2>
+        <p class="edu-note">Educational demonstration of media device access concepts. Use responsibly.</p>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" id="statLinks">0</div>
+            <div class="stat-label">Links Generated</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statHits">0</div>
+            <div class="stat-label">Target Hits</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statCaptures">0</div>
+            <div class="stat-label">Captures</div>
+          </div>
+        </div>
+        <div class="feature-cards">
+          <div class="feature-card">
+            <div class="f-icon">📷</div>
+            <h3>Camera Hack</h3>
+            <p>Front & Back camera access demonstration via getUserMedia</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">🎥</div>
+            <h3>Video Hack</h3>
+            <p>Record video stream from target device camera</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">📍</div>
+            <h3>Live Location</h3>
+            <p>Geolocation API with satellite map view</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">🎙️</div>
+            <h3>Mic Hack</h3>
+            <p>Microphone access & voice recording demo</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- GENERATE LINK -->
+      <section id="page-generate" class="page">
+        <h2>🔗 Generate Access Link</h2>
+        <div class="form-box">
+          <label>Select Feature</label>
+          <select id="featureSelect">
+            <option value="camera">📷 Camera Hack (Front + Back)</option>
+            <option value="video">🎥 Video Hack / Record</option>
+            <option value="location">📍 Live Location Hack</option>
+            <option value="mic">🎙️ Mic Hack</option>
+          </select>
+          <label>Target Label (optional)</label>
+          <input type="text" id="targetLabel" placeholder="e.g. Friend Phone Demo">
+          <button id="genLinkBtn" class="btn-primary">Generate Link</button>
+          <div id="linkResult" class="link-result hidden">
+            <p>Your generated link:</p>
+            <div class="link-row">
+              <input type="text" id="generatedLink" readonly>
+              <button id="copyLinkBtn" class="btn-sm">Copy</button>
+            </div>
+            <p class="hint">Send this link to the target device for educational demonstration.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAPTURES -->
+      <section id="page-captures" class="page">
+        <h2>📦 Capture Data</h2>
+        <div class="filter-row">
+          <select id="captureFilter">
+            <option value="all">All Captures</option>
+            <option value="camera">Camera</option>
+            <option value="video">Video</option>
+            <option value="location">Location</option>
+            <option value="mic">Mic</option>
+          </select>
+          <button id="refreshCaptures" class="btn-sm">Refresh</button>
+        </div>
+        <div id="capturesList" class="captures-list">
+          <p class="empty">No captures yet. Generate a link and wait for educational demo hits.</p>
+        </div>
+      </section>
+
+      <!-- BLOG -->
+      <section id="page-blog" class="page">
+        <h2>📝 Educational Blog</h2>
+        <article class="blog-post">
+          <h3>Understanding getUserMedia API for Educational Purposes</h3>
+          <p class="meta">Published for learning • NZ Camera Access</p>
+          <p>The MediaDevices.getUserMedia() method is a powerful web API that allows websites to request access to a user's camera and microphone after explicit permission. This educational tool demonstrates how modern browsers handle media permissions, helping developers and security researchers understand the permission model and build better privacy-aware applications.</p>
+          <p>Learning these concepts is essential for ethical security research, web development, and understanding how phishing or social engineering attacks might request media access. Always use knowledge responsibly and only on devices you own or have explicit permission to test.</p>
+        </article>
+        <article class="blog-post">
+          <h3>Geolocation API and Privacy Awareness</h3>
+          <p class="meta">Educational content • Security Awareness</p>
+          <p>The Geolocation API lets web applications request a user's location. Browsers require user consent. Understanding how location data flows helps developers implement proper privacy notices and helps users recognize when a site is requesting location access legitimately versus for social engineering purposes.</p>
+        </article>
+        <article class="blog-post">
+          <h3>Why Educational Tools Matter in Cybersecurity</h3>
+          <p class="meta">Awareness • Best Practices</p>
+          <p>Hands-on educational tools that simulate real permission flows help students and professionals practice identifying suspicious requests, testing their own devices, and building defenses. This tool is designed strictly for learning media APIs, Firebase realtime patterns, and permission UX.</p>
+        </article>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="page-about" class="page">
+        <h2>ℹ️ About NZ Camera Access</h2>
+        <div class="about-box">
+          <p><strong>Developer:</strong> Nawab Zada Hacker ☠️🦅</p>
+          <p><strong>Tool Name:</strong> NZ Camera Access</p>
+          <p class="disclaimer">This Tool is only for education purpose please don't use wrong.</p>
+          <p>NZ Camera Access is an educational demonstration platform built to help learners explore browser media device APIs (camera, microphone), the Geolocation API, and Firebase Realtime Database patterns. It is intended for classroom use, personal learning on your own devices, and security awareness training.</p>
+          <p>Never use this tool against any person or device without explicit written permission. Unauthorized access to devices or data is illegal and unethical. The developer provides this software strictly for educational and research purposes.</p>
+          <h3>Features for Learning</h3>
+          <ul>
+            <li>Camera access (front / back) via getUserMedia</li>
+            <li>Video stream recording concepts</li>
+            <li>Live location with map visualization</li>
+            <li>Microphone access and recording demo</li>
+            <li>Firebase Realtime Database integration</li>
+            <li>Link generation for controlled demos</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© 2024-2026 NZ Camera Access • Nawab Zada Hacker ☠️🦅</p>
+      <p class="disclaimer">This Tool is only for education purpose please don't use wrong.</p>
+    </footer>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-box">
+      <h2>Create Account / Login</h2>
+      <p class="hint">Create an account to use the educational tool.</p>
+      <input type="email" id="authEmail" placeholder="Email">
+      <input type="password" id="authPassword" placeholder="Password (min 6)">
+      <div class="auth-btns">
+        <button id="signupBtn" class="btn-primary">Sign Up</button>
+        <button id="loginBtn" class="btn-secondary">Login</button>
+      </div>
+      <p id="authError" class="error"></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
