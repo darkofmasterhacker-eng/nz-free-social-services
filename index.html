@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin • NZ Camera Access</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-login {
+      max-width: 360px;
+      margin: 4rem auto;
+      padding: 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .admin-login h1 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--accent);
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .admin-login input {
+      width: 100%;
+      padding: 0.75rem;
+      margin-bottom: 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 700px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+    .admin-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .admin-section h3 {
+      color: var(--accent2);
+      margin-bottom: 0.8rem;
+      font-size: 0.95rem;
+    }
+    .ip-list, .hit-list {
+      max-height: 280px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+    .ip-item, .hit-item {
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="matrix-bg" id="matrixBg"></div>
+
+  <div id="adminLogin" class="admin-login">
+    <h1>☠️ Admin Panel</h1>
+    <p style="text-align:center;color:var(--muted);font-size:0.8rem;margin-bottom:1rem;">NZ Camera Access • Restricted</p>
+    <input type="email" id="adminEmail" placeholder="Admin Gmail">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button id="adminLoginBtn" class="btn-primary">Login</button>
+    <p id="adminErr" class="error"></p>
+  </div>
+
+  <div id="adminApp" class="app hidden" style="max-width:1000px;">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">☠️</span>
+        <div>
+          <h1>Admin Panel</h1>
+          <p class="dev-name">NZ Camera Access • Hidden</p>
+        </div>
+      </div>
+      <button id="adminLogout" class="btn-sm">Logout</button>
+    </header>
+
+    <div class="admin-grid">
+      <div class="admin-section">
+        <h3>📡 Visitors / IPs</h3>
+        <div id="visitorsList" class="ip-list"><p class="empty">Loading...</p></div>
+      </div>
+      <div class="admin-section">
+        <h3>🔗 Link Creators</h3>
+        <div id="creatorsList" class="ip-list"><p class="empty">Loading...</p></div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>🎯 All Hits & Captures</h3>
+      <div id="adminCaptures" class="captures-list"><p class="empty">Loading...</p></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from '../js/firebase-config.js';
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
+    import { ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js";
+
+    const adminLogin = document.getElementById('adminLogin');
+    const adminApp = document.getElementById('adminApp');
+    const adminEmail = document.getElementById('adminEmail');
+    const adminPass = document.getElementById('adminPass');
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const adminErr = document.getElementById('adminErr');
+    const adminLogout = document.getElementById('adminLogout');
+
+    // Simple client-side gate: only emails you add in Firebase Auth as admin
+    // You create the admin user in Firebase Console → Authentication
+    const ADMIN_EMAILS = []; // leave empty = any authenticated user you create can enter; restrict by adding emails
+
+    adminLoginBtn.addEventListener('click', async () => {
+      adminErr.textContent = '';
+      try {
+        await signInWithEmailAndPassword(auth, adminEmail.value.trim(), adminPass.value);
+      } catch (e) {
+        adminErr.textContent = e.message;
+      }
+    });
+
+    adminLogout.addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        if (ADMIN_EMAILS.length && !ADMIN_EMAILS.includes(user.email)) {
+          adminErr.textContent = 'Not an admin account';
+          signOut(auth);
+          return;
+        }
+        adminLogin.classList.add('hidden');
+        adminApp.classList.remove('hidden');
+        loadAdminData();
+      } else {
+        adminLogin.classList.remove('hidden');
+        adminApp.classList.add('hidden');
+      }
+    });
+
+    function loadAdminData() {
+      onValue(ref(db, 'visitors'), (snap) => {
+        const data = snap.val() || {};
+        const items = Object.values(data).sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0, 80);
+        document.getElementById('visitorsList').innerHTML = items.length
+          ? items.map(v => `<div class="ip-item">${v.ip || '—'} • ${v.email || v.type || ''} • ${v.ts ? new Date(v.ts).toLocaleString() : ''}</div>`).join('')
+          : '<p class="empty">No visitors yet</p>';
+      });
+
+      onValue(ref(db, 'links'), (snap) => {
+        const data = snap.val() || {};
+        const items = Object.values(data).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
+        document.getElementById('creatorsList').innerHTML = items.length
+          ? items.map(l => `<div class="ip-item">${l.ownerEmail || l.ownerUid} • ${l.feature} • IP: ${l.ip || '—'} • hits: ${l.hits||0}</div>`).join('')
+          : '<p class="empty">No links yet</p>';
+      });
+
+      onValue(ref(db, 'admin/captures'), (snap) => {
+        const data = snap.val() || {};
+        const items = Object.entries(data).map(([k,v]) => ({key:k, ...v})).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0, 50);
+        const el = document.getElementById('adminCaptures');
+        if (!items.length) {
+          el.innerHTML = '<p class="empty">No captures</p>';
+          return;
+        }
+        el.innerHTML = items.map(item => {
+          let media = '';
+          if (item.dataUrl && item.type === 'camera') media = `<img src="${item.dataUrl}" style="max-width:200px;border-radius:6px;">`;
+          else if (item.dataUrl && item.type === 'video') media = `<video src="${item.dataUrl}" controls style="max-width:220px;"></video>`;
+          else if (item.dataUrl && item.type === 'mic') media = `<audio src="${item.dataUrl}" controls></audio>`;
+          else if (item.lat != null) media = `<a href="https://www.google.com/maps?q=${item.lat},${item.lng}" target="_blank" style="color:#00d4ff;">Map ${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}</a>`;
+          return `<div class="capture-item">
+            <div class="meta"><span>${item.type}</span><span>${item.ip||''}</span><span>${item.ts?new Date(item.ts).toLocaleString():''}</span></div>
+            ${media}
+            <div class="capture-actions"><button class="btn-sm del-admin" data-key="${item.key}">Delete</button></div>
+          </div>`;
+        }).join('');
+        el.querySelectorAll('.del-admin').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (confirm('Delete?')) await remove(ref(db, 'admin/captures/' + btn.dataset.key));
+          });
+        });
+      });
+    }
+  </script>
+</body>
+</html>
