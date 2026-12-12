@@ -26,6 +26,10 @@
     "admin": {
       ".read": "auth != null",
       ".write": true
+    },
+    "blocked": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }
