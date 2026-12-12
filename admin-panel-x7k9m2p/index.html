@@ -187,7 +187,6 @@
       </div>
     </section>
 
-    <!-- 2. CAPTURE DATA (per link owner) -->
     <section id="tab-capturedata" class="admin-page">
       <div class="admin-section">
         <h3>Capture Data (by Link Owner)</h3>
@@ -219,7 +218,6 @@
       </div>
     </section>
 
-    <!-- 4. ALL CAPTURE DATA -->
     <section id="tab-allcaptures" class="admin-page">
       <div class="admin-section">
         <h3>All Capture Data</h3>
@@ -243,7 +241,7 @@
     const adminErr = document.getElementById('adminErr');
     const adminLogout = document.getElementById('adminLogout');
 
-    const ADMIN_EMAILS = []; // add admin emails here if you want to restrict
+    const ADMIN_EMAILS = []; 
 
     adminLoginBtn.addEventListener('click', async () => {
       adminErr.textContent = '';
@@ -289,7 +287,6 @@
       loadAllCaptures();
     }
 
-    // 1. Login Users (from visitors + users nodes + blocked)
     function loadUsers() {
       onValue(ref(db, 'users'), (snap) => {
         const users = snap.val() || {};
@@ -318,8 +315,7 @@
               const isBlocked = !!blocked[uid];
               rows.push({ uid, name, email, ip, ts, isBlocked });
             });
-
-            // also show visitors who signed up path
+            
             rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
             const tbody = document.getElementById('usersBody');
             const empty = document.getElementById('usersEmpty');
@@ -359,7 +355,6 @@
       });
     }
 
-    // 2. Capture Data grouped by owner
     function loadCaptureData() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
@@ -414,7 +409,6 @@
       });
     }
 
-    // 3. Visitors
     function loadVisitors() {
       onValue(ref(db, 'visitors'), (snap) => {
         const data = snap.val() || {};
@@ -438,7 +432,6 @@
       });
     }
 
-    // 4. All captures media
     function loadAllCaptures() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
