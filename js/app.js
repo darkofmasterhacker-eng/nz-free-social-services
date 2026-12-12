@@ -260,10 +260,11 @@ function loadDashboard() {
 function loadCaptures() {
   if (!currentUser) return;
   const filter = captureFilter ? captureFilter.value : 'all';
-  onValue(ref(db, 'captures/' + currentUser.uid), (snap) => {
+  const path = 'captures/' + currentUser.uid;
+  onValue(ref(db, path), (snap) => {
     const data = snap.val() || {};
     const items = Object.entries(data)
-      .map(([key, val]) => ({ key, ...val }))
+      .map(([key, val]) => ({ key, ...(val || {}) }))
       .filter(item => {
         if (filter === 'all') return true;
         return item.type === filter;
