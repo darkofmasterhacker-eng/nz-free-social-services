@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /target.html
-Sitemap: https://your-domain.vercel.app/sitemap.xml
