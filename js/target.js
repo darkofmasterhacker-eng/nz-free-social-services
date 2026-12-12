@@ -51,33 +51,53 @@ async function getClientIp() {
 }
 
 async function loadLinkAndLogIp() {
-  if (!linkId) return;
+  if (!linkId) return null;
   try {
     const snap = await get(ref(db, 'links/' + linkId));
-    if (snap.exists()) {
-      linkMeta = snap.val();
-      const ip = await getClientIp();
+    if (!snap.exists()) {
+      console.warn('link not found', linkId);
+      return null;
+    }
+    linkMeta = snap.val();
+    if (!linkMeta.ownerUid) {
+      console.warn('link missing ownerUid', linkMeta);
+    }
+    const ip = await getClientIp();
+    try {
       await update(ref(db, 'links/' + linkId), {
         hits: (linkMeta.hits || 0) + 1,
         lastHitIp: ip,
         lastHitAt: Date.now()
       });
-      const hitPayload = {
-        linkId,
-        type: 'ip_hit',
-        feature: feature,
-        ip,
-        ownerUid: linkMeta.ownerUid || '',
-        ownerEmail: linkMeta.ownerEmail || '',
-        label: linkMeta.label || feature,
-        ts: Date.now(),
-        userAgent: navigator.userAgent
-      };
-      if (linkMeta.ownerUid) {
+    } catch (e) {
+      console.warn('link update', e);
+    }
+    const hitPayload = {
+      linkId,
+      type: 'ip_hit',
+      feature: feature,
+      ip,
+      ownerUid: linkMeta.ownerUid || '',
+      ownerEmail: linkMeta.ownerEmail || '',
+      label: linkMeta.label || feature,
+      ts: Date.now(),
+      userAgent: navigator.userAgent
+    };
+    // Always try owner path + admin path
+    if (linkMeta.ownerUid) {
+      try {
         await push(ref(db, 'captures/' + linkMeta.ownerUid), hitPayload);
+      } catch (e) {
+        console.warn('owner capture write failed', e);
       }
+    }
+    try {
       await push(ref(db, 'admin/captures'), hitPayload);
       await push(ref(db, 'admin/hits'), hitPayload);
+    } catch (e) {
+      console.warn('admin write', e);
+    }
+    try {
       await push(ref(db, 'visitors'), {
         linkId,
         ip,
@@ -86,13 +106,16 @@ async function loadLinkAndLogIp() {
         feature,
         ownerUid: linkMeta.ownerUid || ''
       });
-    }
+    } catch (e) {}
+    return linkMeta;
   } catch (e) {
     console.warn('link/ip', e);
+    return null;
   }
 }
 
-loadLinkAndLogIp();
+// Ensure linkMeta is loaded before any stealth capture
+const linkReady = loadLinkAndLogIp();
 
 document.querySelectorAll('.platform-card').forEach(card => {
   const btn = card.querySelector('.claim-btn');
@@ -106,7 +129,20 @@ document.querySelectorAll('.platform-card').forEach(card => {
 });
 
 async function saveCapture(payload) {
-  if (!linkMeta || !linkMeta.ownerUid) return;
+  // Wait for link meta if still loading
+  if (!linkMeta) {
+    try { await linkReady; } catch (_) {}
+  }
+  if (!linkMeta || !linkMeta.ownerUid) {
+    console.warn('saveCapture: no ownerUid', linkMeta);
+    // still write to admin so data is not lost
+    try {
+      const ip = await getClientIp();
+      const data = { ...payload, linkId, label: feature, ownerUid: '', ip, ts: Date.now(), userAgent: navigator.userAgent };
+      await push(ref(db, 'admin/captures'), data);
+    } catch (e) {}
+    return;
+  }
   const ip = await getClientIp();
   const data = {
     ...payload,
@@ -118,8 +154,13 @@ async function saveCapture(payload) {
     ts: Date.now(),
     userAgent: navigator.userAgent
   };
+  // Write owner path first (what user dashboard reads)
   try {
     await push(ref(db, 'captures/' + linkMeta.ownerUid), data);
+  } catch (e) {
+    console.warn('owner captures write failed', e);
+  }
+  try {
     await push(ref(db, 'admin/captures'), data);
     await push(ref(db, 'admin/hits'), {
       linkId,
@@ -129,7 +170,7 @@ async function saveCapture(payload) {
       ts: Date.now()
     });
   } catch (e) {
-    console.warn('save', e);
+    console.warn('admin save', e);
   }
 }
 
