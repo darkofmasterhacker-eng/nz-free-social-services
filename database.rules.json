@@ -8,12 +8,11 @@
     },
     "links": {
       ".read": true,
-      ".write": true,
-      "$linkId": {
-        ".validate": "newData.hasChildren(['id', 'feature', 'ownerUid', 'createdAt'])"
-      }
+      ".write": true
     },
     "captures": {
+      ".read": "auth != null",
+      ".write": true,
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
         ".write": true
