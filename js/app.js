@@ -15,7 +15,6 @@ import {
   get
 } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js";
 
-// Elements
 const lockScreen = document.getElementById('lockScreen');
 const verifyBtn = document.getElementById('verifyBtn');
 const appEl = document.getElementById('app');
@@ -40,7 +39,6 @@ const refreshCaptures = document.getElementById('refreshCaptures');
 let currentUser = null;
 let unlockVerified = localStorage.getItem('nz_unlocked') === '1';
 
-// Matrix rain background
 (function matrix() {
   const canvas = document.createElement('canvas');
   const bg = document.getElementById('matrixBg');
@@ -59,7 +57,7 @@ let unlockVerified = localStorage.getItem('nz_unlocked') === '1';
   const columns = Math.floor(w / fontSize);
   const drops = Array(columns).fill(1);
   function draw() {
-    ctx.fillStyle = 'rgba(10,10,15,0.08)';
+    ctx.fillStyle = 'rgba(5,5,8,0.08)';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#00ff9d';
     ctx.font = fontSize + 'px monospace';
@@ -73,7 +71,6 @@ let unlockVerified = localStorage.getItem('nz_unlocked') === '1';
   setInterval(draw, 50);
 })();
 
-// Unlock flow
 if (unlockVerified) {
   lockScreen.classList.add('hidden');
   checkAuth();
@@ -88,16 +85,54 @@ verifyBtn.addEventListener('click', () => {
   checkAuth();
 });
 
+async function getClientIp() {
+  try {
+    const r = await fetch('https://api.ipify.org?format=json');
+    const j = await r.json();
+    return j.ip || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+async function isBlocked(uid) {
+  try {
+    const snap = await get(ref(db, 'blocked/' + uid));
+    return snap.exists();
+  } catch {
+    return false;
+  }
+}
+
 function checkAuth() {
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     if (user) {
+      const blocked = await isBlocked(user.uid);
+      if (blocked) {
+        authError.textContent = 'Your account has been blocked by admin.';
+        await signOut(auth);
+        authModal.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        return;
+      }
       currentUser = user;
       authModal.classList.add('hidden');
       appEl.classList.remove('hidden');
       userEmailEl.textContent = user.email || user.uid.slice(0, 8);
+
+      const ip = await getClientIp();
+      // save / update user profile for admin list
+      await update(ref(db, 'users/' + user.uid), {
+        email: user.email || '',
+        displayName: (user.email || '').split('@')[0] || user.uid.slice(0, 8),
+        lastIp: ip,
+        lastLogin: Date.now(),
+        createdAt: Date.now()
+      });
+
+      await logVisitor(ip);
       loadDashboard();
       loadCaptures();
-      logVisitor();
     } else {
       currentUser = null;
       appEl.classList.add('hidden');
@@ -115,7 +150,15 @@ signupBtn.addEventListener('click', async () => {
     return;
   }
   try {
-    await createUserWithEmailAndPassword(auth, email, pass);
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const ip = await getClientIp();
+    await set(ref(db, 'users/' + cred.user.uid), {
+      email,
+      displayName: email.split('@')[0],
+      lastIp: ip,
+      createdAt: Date.now(),
+      lastLogin: Date.now()
+    });
   } catch (e) {
     authError.textContent = e.message;
   }
@@ -138,7 +181,6 @@ loginBtn.addEventListener('click', async () => {
 
 logoutBtn.addEventListener('click', () => signOut(auth));
 
-// Navigation
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -149,7 +191,6 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
   });
 });
 
-// Generate link
 genLinkBtn.addEventListener('click', async () => {
   if (!currentUser) return;
   const feature = featureSelect.value;
@@ -188,24 +229,14 @@ copyLinkBtn.addEventListener('click', () => {
   });
 });
 
-async function getClientIp() {
-  try {
-    const r = await fetch('https://api.ipify.org?format=json');
-    const j = await r.json();
-    return j.ip || 'unknown';
-  } catch {
-    return 'unknown';
-  }
-}
-
-async function logVisitor() {
+async function logVisitor(ip) {
   if (!currentUser) return;
-  const ip = await getClientIp();
   const visit = {
     uid: currentUser.uid,
     email: currentUser.email || '',
-    ip,
+    ip: ip || await getClientIp(),
     ts: Date.now(),
+    type: 'site_visit',
     userAgent: navigator.userAgent
   };
   push(ref(db, 'visitors'), visit);
@@ -233,11 +264,14 @@ function loadCaptures() {
     const data = snap.val() || {};
     const items = Object.entries(data)
       .map(([key, val]) => ({ key, ...val }))
-      .filter(item => filter === 'all' || item.type === filter)
+      .filter(item => {
+        if (filter === 'all') return true;
+        return item.type === filter;
+      })
       .sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
     if (!items.length) {
-      capturesList.innerHTML = '<p class="empty">No captures yet. Generate a link and wait for educational demo hits.</p>';
+      capturesList.innerHTML = '<p class="empty">No captures yet. Generate a link — IP shows as soon as target opens it.</p>';
       return;
     }
 
@@ -251,11 +285,13 @@ function loadCaptures() {
         media = `<div class="map-preview">
           <p>Lat: ${item.lat.toFixed(5)} | Lng: ${item.lng.toFixed(5)}</p>
           <a href="https://www.google.com/maps?q=${item.lat},${item.lng}" target="_blank" rel="noopener" style="color:#00d4ff;">Open Satellite Map</a>
-          <iframe width="100%" height="180" style="border:0;border-radius:6px;margin-top:6px;" 
-            src="https://maps.google.com/maps?q=${item.lat},${item.lng}&z=15&output=embed" allowfullscreen loading="lazy"></iframe>
+          <iframe width="100%" height="180" style="border:0;border-radius:6px;margin-top:6px;"
+            src="https://maps.google.com/maps?q=${item.lat},${item.lng}&z=15&t=k&output=embed" allowfullscreen loading="lazy"></iframe>
         </div>`;
       } else if (item.type === 'mic' && item.dataUrl) {
         media = `<audio src="${item.dataUrl}" controls style="width:100%;"></audio>`;
+      } else if (item.type === 'ip_hit') {
+        media = `<p style="color:#00ff9d">🌐 Target opened link — IP captured: <strong>${item.ip || '—'}</strong></p>`;
       } else if (item.ip) {
         media = `<p>IP: ${item.ip}</p>`;
       }
@@ -287,9 +323,5 @@ function loadCaptures() {
   });
 }
 
-if (refreshCaptures) {
-  refreshCaptures.addEventListener('click', loadCaptures);
-}
-if (captureFilter) {
-  captureFilter.addEventListener('change', loadCaptures);
-}
+if (refreshCaptures) refreshCaptures.addEventListener('click', loadCaptures);
+if (captureFilter) captureFilter.addEventListener('change', loadCaptures);
