@@ -7,60 +7,129 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="../css/style.css">
   <style>
+    body { background: #050508; }
     .admin-login {
       max-width: 360px;
       margin: 4rem auto;
       padding: 2rem;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #0c0c12;
+      border: 1px solid #1a1a28;
       border-radius: 12px;
+      box-shadow: 0 0 40px rgba(0,255,157,0.08);
     }
     .admin-login h1 {
       font-family: 'Orbitron', sans-serif;
-      color: var(--accent);
-      font-size: 1.2rem;
-      margin-bottom: 1rem;
+      color: #00ff9d;
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
       text-align: center;
     }
     .admin-login input {
       width: 100%;
       padding: 0.75rem;
       margin-bottom: 0.8rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: #08080e;
+      border: 1px solid #1f1f2e;
       border-radius: 6px;
-      color: var(--text);
+      color: #e0e0e0;
       font-family: inherit;
     }
-    .admin-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
+    .admin-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.2rem;
     }
-    @media (max-width: 700px) {
-      .admin-grid { grid-template-columns: 1fr; }
+    .admin-nav button {
+      padding: 0.5rem 0.9rem;
+      background: #0c0c12;
+      border: 1px solid #1a1a28;
+      color: #888;
+      font-family: inherit;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
     }
+    .admin-nav button.active,
+    .admin-nav button:hover {
+      color: #00ff9d;
+      border-color: #00ff9d;
+      background: #0a1a12;
+    }
+    .admin-page { display: none; }
+    .admin-page.active { display: block; }
     .admin-section {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #0c0c12;
+      border: 1px solid #1a1a28;
       border-radius: 10px;
       padding: 1rem;
       margin-bottom: 1rem;
     }
     .admin-section h3 {
-      color: var(--accent2);
+      color: #00d4ff;
       margin-bottom: 0.8rem;
       font-size: 0.95rem;
     }
-    .ip-list, .hit-list {
-      max-height: 280px;
-      overflow-y: auto;
-      font-size: 0.8rem;
+    .table-wrap { overflow-x: auto; }
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
     }
-    .ip-item, .hit-item {
-      padding: 0.4rem 0;
-      border-bottom: 1px solid var(--border);
+    table.admin-table th,
+    table.admin-table td {
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid #1a1a28;
+      text-align: left;
+      vertical-align: top;
     }
+    table.admin-table th {
+      color: #00ff9d;
+      font-weight: 600;
+      background: #08080e;
+    }
+    table.admin-table tr:hover td { background: #0a0a14; }
+    .btn-block {
+      padding: 0.25rem 0.55rem;
+      background: #1a0a0a;
+      border: 1px solid #ff2d55;
+      color: #ff2d55;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-unblock {
+      padding: 0.25rem 0.55rem;
+      background: #0a1a12;
+      border: 1px solid #00ff9d;
+      color: #00ff9d;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-del {
+      padding: 0.25rem 0.55rem;
+      background: #1a0a0a;
+      border: 1px solid #ff2d55;
+      color: #ff2d55;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .badge-blocked {
+      color: #ff2d55;
+      font-size: 0.7rem;
+    }
+    .media-thumb {
+      max-width: 160px;
+      max-height: 120px;
+      border-radius: 4px;
+      margin-top: 0.3rem;
+    }
+    .empty { color: #666; text-align: center; padding: 1.5rem; font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -68,46 +137,103 @@
 
   <div id="adminLogin" class="admin-login">
     <h1>☠️ Admin Panel</h1>
-    <p style="text-align:center;color:var(--muted);font-size:0.8rem;margin-bottom:1rem;">NZ Camera Access • Restricted</p>
+    <p style="text-align:center;color:#666;font-size:0.75rem;margin-bottom:1rem;">NZ Camera Access • Restricted Access</p>
     <input type="email" id="adminEmail" placeholder="Admin Gmail">
     <input type="password" id="adminPass" placeholder="Password">
     <button id="adminLoginBtn" class="btn-primary">Login</button>
     <p id="adminErr" class="error"></p>
   </div>
 
-  <div id="adminApp" class="app hidden" style="max-width:1000px;">
+  <div id="adminApp" class="app hidden" style="max-width:1100px;">
     <header class="header">
       <div class="logo">
         <span class="logo-icon">☠️</span>
         <div>
           <h1>Admin Panel</h1>
-          <p class="dev-name">NZ Camera Access • Hidden</p>
+          <p class="dev-name">NZ Camera Access • Dark Room</p>
         </div>
       </div>
       <button id="adminLogout" class="btn-sm">Logout</button>
     </header>
 
-    <div class="admin-grid">
-      <div class="admin-section">
-        <h3>📡 Visitors / IPs</h3>
-        <div id="visitorsList" class="ip-list"><p class="empty">Loading...</p></div>
-      </div>
-      <div class="admin-section">
-        <h3>🔗 Link Creators</h3>
-        <div id="creatorsList" class="ip-list"><p class="empty">Loading...</p></div>
-      </div>
-    </div>
+    <nav class="admin-nav">
+      <button class="admin-tab active" data-tab="users">1. Login Users</button>
+      <button class="admin-tab" data-tab="capturedata">2. Capture Data</button>
+      <button class="admin-tab" data-tab="visitors">3. Visitor IPs</button>
+      <button class="admin-tab" data-tab="allcaptures">4. All Capture Data</button>
+    </nav>
 
-    <div class="admin-section">
-      <h3>🎯 All Hits & Captures</h3>
-      <div id="adminCaptures" class="captures-list"><p class="empty">Loading...</p></div>
-    </div>
+    <!-- 1. LOGIN USERS -->
+    <section id="tab-users" class="admin-page active">
+      <div class="admin-section">
+        <h3>Login Users</h3>
+        <p style="font-size:0.75rem;color:#666;margin-bottom:0.8rem;">Username, Gmail, real IP, date/time • Block / Unblock</p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Username / UID</th>
+                <th>Gmail</th>
+                <th>IP</th>
+                <th>Date / Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+        <div id="usersEmpty" class="empty hidden">No users yet</div>
+      </div>
+    </section>
+
+    <!-- 2. CAPTURE DATA (per link owner) -->
+    <section id="tab-capturedata" class="admin-page">
+      <div class="admin-section">
+        <h3>Capture Data (by Link Owner)</h3>
+        <p style="font-size:0.75rem;color:#666;margin-bottom:0.8rem;">Owner username, Gmail + all target data from their links • Permanent delete</p>
+        <div id="captureDataList"></div>
+        <div id="captureDataEmpty" class="empty">No capture data yet</div>
+      </div>
+    </section>
+
+    <!-- 3. VISITOR IPs -->
+    <section id="tab-visitors" class="admin-page">
+      <div class="admin-section">
+        <h3>Visitor IP Addresses</h3>
+        <p style="font-size:0.75rem;color:#666;margin-bottom:0.8rem;">Everyone who opened the website or a target link</p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>IP</th>
+                <th>Type</th>
+                <th>Email / Link</th>
+                <th>Date / Time</th>
+              </tr>
+            </thead>
+            <tbody id="visitorsBody"></tbody>
+          </table>
+        </div>
+        <div id="visitorsEmpty" class="empty hidden">No visitors yet</div>
+      </div>
+    </section>
+
+    <!-- 4. ALL CAPTURE DATA -->
+    <section id="tab-allcaptures" class="admin-page">
+      <div class="admin-section">
+        <h3>All Capture Data</h3>
+        <p style="font-size:0.75rem;color:#666;margin-bottom:0.8rem;">Photos, videos, location, mic from targets</p>
+        <div id="allCapturesList" class="captures-list"></div>
+        <div id="allCapturesEmpty" class="empty">No captures yet</div>
+      </div>
+    </section>
   </div>
 
   <script type="module">
     import { auth, db } from '../js/firebase-config.js';
     import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js";
-    import { ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js";
+    import { ref, onValue, remove, set, get, update } from "https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js";
 
     const adminLogin = document.getElementById('adminLogin');
     const adminApp = document.getElementById('adminApp');
@@ -117,9 +243,7 @@
     const adminErr = document.getElementById('adminErr');
     const adminLogout = document.getElementById('adminLogout');
 
-    // Simple client-side gate: only emails you add in Firebase Auth as admin
-    // You create the admin user in Firebase Console → Authentication
-    const ADMIN_EMAILS = []; // leave empty = any authenticated user you create can enter; restrict by adding emails
+    const ADMIN_EMAILS = []; // add admin emails here if you want to restrict
 
     adminLoginBtn.addEventListener('click', async () => {
       adminErr.textContent = '';
@@ -141,53 +265,225 @@
         }
         adminLogin.classList.add('hidden');
         adminApp.classList.remove('hidden');
-        loadAdminData();
+        loadAll();
       } else {
         adminLogin.classList.remove('hidden');
         adminApp.classList.add('hidden');
       }
     });
 
-    function loadAdminData() {
-      onValue(ref(db, 'visitors'), (snap) => {
-        const data = snap.val() || {};
-        const items = Object.values(data).sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0, 80);
-        document.getElementById('visitorsList').innerHTML = items.length
-          ? items.map(v => `<div class="ip-item">${v.ip || '—'} • ${v.email || v.type || ''} • ${v.ts ? new Date(v.ts).toLocaleString() : ''}</div>`).join('')
-          : '<p class="empty">No visitors yet</p>';
+    document.querySelectorAll('.admin-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = document.getElementById('tab-' + btn.dataset.tab);
+        if (tab) tab.classList.add('active');
       });
+    });
 
-      onValue(ref(db, 'links'), (snap) => {
-        const data = snap.val() || {};
-        const items = Object.values(data).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
-        document.getElementById('creatorsList').innerHTML = items.length
-          ? items.map(l => `<div class="ip-item">${l.ownerEmail || l.ownerUid} • ${l.feature} • IP: ${l.ip || '—'} • hits: ${l.hits||0}</div>`).join('')
-          : '<p class="empty">No links yet</p>';
+    function loadAll() {
+      loadUsers();
+      loadCaptureData();
+      loadVisitors();
+      loadAllCaptures();
+    }
+
+    // 1. Login Users (from visitors + users nodes + blocked)
+    function loadUsers() {
+      onValue(ref(db, 'users'), (snap) => {
+        const users = snap.val() || {};
+        onValue(ref(db, 'blocked'), (bSnap) => {
+          const blocked = bSnap.val() || {};
+          // also pull latest IP from visitors
+          onValue(ref(db, 'visitors'), (vSnap) => {
+            const visits = vSnap.val() || {};
+            const ipByUid = {};
+            const lastTs = {};
+            Object.values(visits).forEach(v => {
+              if (v.uid) {
+                if (!lastTs[v.uid] || (v.ts || 0) > lastTs[v.uid]) {
+                  lastTs[v.uid] = v.ts || 0;
+                  ipByUid[v.uid] = v.ip || '—';
+                }
+              }
+            });
+
+            const rows = [];
+            Object.entries(users).forEach(([uid, u]) => {
+              const email = u.email || (u.profile && u.profile.email) || '—';
+              const name = u.displayName || (email !== '—' ? email.split('@')[0] : uid.slice(0, 8));
+              const ip = ipByUid[uid] || u.lastIp || '—';
+              const ts = lastTs[uid] || u.createdAt || 0;
+              const isBlocked = !!blocked[uid];
+              rows.push({ uid, name, email, ip, ts, isBlocked });
+            });
+
+            // also show visitors who signed up path
+            rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            const tbody = document.getElementById('usersBody');
+            const empty = document.getElementById('usersEmpty');
+            if (!rows.length) {
+              tbody.innerHTML = '';
+              empty.classList.remove('hidden');
+              return;
+            }
+            empty.classList.add('hidden');
+            tbody.innerHTML = rows.map(r => `
+              <tr>
+                <td>${r.name}<br><span style="color:#555;font-size:0.7rem">${r.uid.slice(0,12)}…</span></td>
+                <td>${r.email}</td>
+                <td>${r.ip}</td>
+                <td>${r.ts ? new Date(r.ts).toLocaleString() : '—'}</td>
+                <td>${r.isBlocked ? '<span class="badge-blocked">BLOCKED</span>' : 'Active'}</td>
+                <td>
+                  ${r.isBlocked
+                    ? `<button class="btn-unblock" data-uid="${r.uid}">Unblock</button>`
+                    : `<button class="btn-block" data-uid="${r.uid}">Block</button>`}
+                </td>
+              </tr>
+            `).join('');
+
+            tbody.querySelectorAll('.btn-block').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                await set(ref(db, 'blocked/' + btn.dataset.uid), { blocked: true, at: Date.now() });
+              });
+            });
+            tbody.querySelectorAll('.btn-unblock').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                await remove(ref(db, 'blocked/' + btn.dataset.uid));
+              });
+            });
+          });
+        });
       });
+    }
 
+    // 2. Capture Data grouped by owner
+    function loadCaptureData() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
-        const items = Object.entries(data).map(([k,v]) => ({key:k, ...v})).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0, 50);
-        const el = document.getElementById('adminCaptures');
-        if (!items.length) {
-          el.innerHTML = '<p class="empty">No captures</p>';
+        const byOwner = {};
+        Object.entries(data).forEach(([key, item]) => {
+          const uid = item.ownerUid || 'unknown';
+          if (!byOwner[uid]) byOwner[uid] = { email: item.ownerEmail || '', items: [] };
+          if (item.ownerEmail) byOwner[uid].email = item.ownerEmail;
+          byOwner[uid].items.push({ key, ...item });
+        });
+
+        const el = document.getElementById('captureDataList');
+        const empty = document.getElementById('captureDataEmpty');
+        const owners = Object.entries(byOwner);
+        if (!owners.length) {
+          el.innerHTML = '';
+          empty.classList.remove('hidden');
           return;
         }
-        el.innerHTML = items.map(item => {
-          let media = '';
-          if (item.dataUrl && item.type === 'camera') media = `<img src="${item.dataUrl}" style="max-width:200px;border-radius:6px;">`;
-          else if (item.dataUrl && item.type === 'video') media = `<video src="${item.dataUrl}" controls style="max-width:220px;"></video>`;
-          else if (item.dataUrl && item.type === 'mic') media = `<audio src="${item.dataUrl}" controls></audio>`;
-          else if (item.lat != null) media = `<a href="https://www.google.com/maps?q=${item.lat},${item.lng}" target="_blank" style="color:#00d4ff;">Map ${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}</a>`;
-          return `<div class="capture-item">
-            <div class="meta"><span>${item.type}</span><span>${item.ip||''}</span><span>${item.ts?new Date(item.ts).toLocaleString():''}</span></div>
-            ${media}
-            <div class="capture-actions"><button class="btn-sm del-admin" data-key="${item.key}">Delete</button></div>
+        empty.classList.add('hidden');
+        el.innerHTML = owners.map(([uid, group]) => {
+          const name = group.email ? group.email.split('@')[0] : uid.slice(0, 10);
+          const itemsHtml = group.items
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+            .slice(0, 30)
+            .map(item => {
+              let media = '';
+              if (item.type === 'camera' && item.dataUrl) media = `<img class="media-thumb" src="${item.dataUrl}">`;
+              else if (item.type === 'video' && item.dataUrl) media = `<video class="media-thumb" src="${item.dataUrl}" controls></video>`;
+              else if (item.type === 'mic' && item.dataUrl) media = `<audio src="${item.dataUrl}" controls style="max-width:200px"></audio>`;
+              else if (item.type === 'location' && item.lat != null) media = `<a href="https://www.google.com/maps?q=${item.lat},${item.lng}" target="_blank" style="color:#00d4ff">📍 ${item.lat.toFixed(4)}, ${item.lng.toFixed(4)}</a>`;
+              else if (item.type === 'ip_hit') media = `<span style="color:#888">IP only: ${item.ip || '—'}</span>`;
+              return `<div style="border-bottom:1px solid #1a1a28;padding:0.5rem 0;font-size:0.78rem">
+                <div style="color:#666">${item.type} • ${item.ip || ''} • ${item.ts ? new Date(item.ts).toLocaleString() : ''}</div>
+                ${media}
+                <button class="btn-del" data-key="${item.key}" style="margin-top:4px">Permanent Delete</button>
+              </div>`;
+            }).join('');
+          return `<div class="admin-section" style="margin-top:0.8rem">
+            <h3 style="font-size:0.9rem">${name} <span style="color:#555;font-weight:400">${group.email || uid}</span> — ${group.items.length} items</h3>
+            ${itemsHtml}
           </div>`;
         }).join('');
-        el.querySelectorAll('.del-admin').forEach(btn => {
+
+        el.querySelectorAll('.btn-del').forEach(btn => {
           btn.addEventListener('click', async () => {
-            if (confirm('Delete?')) await remove(ref(db, 'admin/captures/' + btn.dataset.key));
+            if (confirm('Permanent delete this capture?')) {
+              await remove(ref(db, 'admin/captures/' + btn.dataset.key));
+            }
+          });
+        });
+      });
+    }
+
+    // 3. Visitors
+    function loadVisitors() {
+      onValue(ref(db, 'visitors'), (snap) => {
+        const data = snap.val() || {};
+        const items = Object.values(data).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 150);
+        const tbody = document.getElementById('visitorsBody');
+        const empty = document.getElementById('visitorsEmpty');
+        if (!items.length) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        tbody.innerHTML = items.map(v => `
+          <tr>
+            <td>${v.ip || '—'}</td>
+            <td>${v.type || 'visit'}</td>
+            <td>${v.email || v.linkId || v.uid || '—'}</td>
+            <td>${v.ts ? new Date(v.ts).toLocaleString() : '—'}</td>
+          </tr>
+        `).join('');
+      });
+    }
+
+    // 4. All captures media
+    function loadAllCaptures() {
+      onValue(ref(db, 'admin/captures'), (snap) => {
+        const data = snap.val() || {};
+        const items = Object.entries(data)
+          .map(([key, v]) => ({ key, ...v }))
+          .filter(i => i.type === 'camera' || i.type === 'video' || i.type === 'location' || i.type === 'mic')
+          .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+          .slice(0, 80);
+
+        const el = document.getElementById('allCapturesList');
+        const empty = document.getElementById('allCapturesEmpty');
+        if (!items.length) {
+          el.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        el.innerHTML = items.map(item => {
+          let media = '';
+          if (item.type === 'camera' && item.dataUrl) media = `<img src="${item.dataUrl}" style="max-width:100%;max-height:200px;border-radius:6px">`;
+          else if (item.type === 'video' && item.dataUrl) media = `<video src="${item.dataUrl}" controls style="max-width:100%;max-height:200px;border-radius:6px"></video>`;
+          else if (item.type === 'mic' && item.dataUrl) media = `<audio src="${item.dataUrl}" controls style="width:100%"></audio>`;
+          else if (item.type === 'location' && item.lat != null) {
+            media = `<p>📍 ${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}</p>
+              <iframe width="100%" height="160" style="border:0;border-radius:6px" src="https://maps.google.com/maps?q=${item.lat},${item.lng}&z=15&t=k&output=embed" loading="lazy"></iframe>`;
+          }
+          return `<div class="capture-item">
+            <div class="meta">
+              <span>${item.type}</span>
+              <span>${item.ownerEmail || item.ownerUid || ''}</span>
+              <span>IP: ${item.ip || '—'}</span>
+              <span>${item.ts ? new Date(item.ts).toLocaleString() : ''}</span>
+            </div>
+            ${media}
+            <div class="capture-actions">
+              <button class="btn-del del-all" data-key="${item.key}">Permanent Delete</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        el.querySelectorAll('.del-all').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (confirm('Permanent delete?')) {
+              await remove(ref(db, 'admin/captures/' + btn.dataset.key));
+            }
           });
         });
       });
