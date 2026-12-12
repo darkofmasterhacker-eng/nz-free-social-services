@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NZ Camera Access - Advanced Educational Camera & Media Access Tool | Nawab Zada Hacker</title>
-  <meta name="description" content="NZ Camera Access by Nawab Zada Hacker ☠️🦅 - Educational tool for learning camera, video, location and microphone access concepts. For educational purposes only. Learn web media APIs, Firebase integration and ethical security awareness.">
-  <meta name="keywords" content="camera access tool, educational hacking tool, media devices API, getUserMedia tutorial, location access demo, microphone access educational, Firebase realtime demo, ethical hacking learning, web security awareness, NZ Camera Access, Nawab Zada Hacker">
+  <title>Camera Access Tool by Nawab Zada Hacker</title>
+  <meta name="description" content="NZ Camera Access by Nawab Zada Hacker ☠️🦅 - This tool for learning camera, video, location and microphone access concepts. For educational purposes only. Learn web media APIs, Firebase integration and ethical security awareness.">
+  <meta name="keywords" content="camera access tool, hacking tool, media devices API, getUserMedia tutorial, location access , microphone access , Firebase realtime , ethical hacking learning, web security awareness, NZ Camera Access, Nawab Zada Hacker">
   <meta name="author" content="Nawab Zada Hacker">
   <meta name="robots" content="index, follow">
   <meta property="og:title" content="NZ Camera Access - Educational Media Access Tool">
-  <meta property="og:description" content="Learn camera, video, location and mic access concepts with this educational tool by Nawab Zada Hacker. For education only.">
+  <meta property="og:description" content="Learn camera, video, location and mic access concepts with this  tool by Nawab Zada Hacker. For education perpose only.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NZ Camera Access">
   <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,6 @@
 <body>
   <div class="matrix-bg" id="matrixBg"></div>
   
-  <!-- LOCK SCREEN -->
   <div id="lockScreen" class="lock-screen">
     <div class="lock-box">
       <div class="lock-icon">🔒</div>
@@ -45,11 +44,10 @@
         </a>
       </div>
       <button id="verifyBtn" class="verify-btn">✓ VERIFY & UNLOCK</button>
-      <p class="disclaimer-lock">This Tool is only for education purpose please don't use wrong</p>
+      <p class="disclaimer-lock">..</p>
     </div>
   </div>
 
-  <!-- MAIN APP (hidden until unlocked + auth) -->
   <div id="app" class="app hidden">
     <header class="header">
       <div class="logo">
@@ -74,10 +72,9 @@
     </nav>
 
     <main class="main">
-      <!-- DASHBOARD -->
       <section id="page-dashboard" class="page active">
-        <h2>⚡ Dashboard</h2>
-        <p class="edu-note">Educational demonstration of media device access concepts. Use responsibly.</p>
+        <h2>Dashboard</h2>
+        <p class="edu-note">..</p>
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-num" id="statLinks">0</div>
@@ -111,12 +108,11 @@
           <div class="feature-card">
             <div class="f-icon">🎙️</div>
             <h3>Mic Hack</h3>
-            <p>Microphone access & voice recording demo</p>
+            <p>Microphone access & voice recording</p>
           </div>
         </div>
       </section>
 
-      <!-- GENERATE LINK -->
       <section id="page-generate" class="page">
         <h2>🔗 Generate Access Link</h2>
         <div class="form-box">
@@ -127,7 +123,7 @@
             <option value="location">📍 Live Location Hack</option>
             <option value="mic">🎙️ Mic Hack</option>
           </select>
-          <label>Target Label (optional)</label>
+          <label>Target(optional)</label>
           <input type="text" id="targetLabel" placeholder="e.g. Friend Phone Demo">
           <button id="genLinkBtn" class="btn-primary">Generate Link</button>
           <div id="linkResult" class="link-result hidden">
@@ -136,14 +132,13 @@
               <input type="text" id="generatedLink" readonly>
               <button id="copyLinkBtn" class="btn-sm">Copy</button>
             </div>
-            <p class="hint">Send this link to the target device for educational demonstration.</p>
+            <p class="hint">Send this link to the target device for access.</p>
           </div>
         </div>
       </section>
 
-      <!-- CAPTURES -->
       <section id="page-captures" class="page">
-        <h2>📦 Capture Data</h2>
+        <h2>Capture Data</h2>
         <div class="filter-row">
           <select id="captureFilter">
             <option value="all">All Captures</option>
@@ -155,13 +150,12 @@
           <button id="refreshCaptures" class="btn-sm">Refresh</button>
         </div>
         <div id="capturesList" class="captures-list">
-          <p class="empty">No captures yet. Generate a link and wait for educational demo hits.</p>
+          <p class="empty">No captures yet. Generate a link and send your target.</p>
         </div>
       </section>
 
-      <!-- BLOG -->
       <section id="page-blog" class="page">
-        <h2>📝 Educational Blog</h2>
+        <h2>📝Blog</h2>
         <article class="blog-post">
           <h3>Understanding getUserMedia API for Educational Purposes</h3>
           <p class="meta">Published for learning • NZ Camera Access</p>
@@ -180,7 +174,6 @@
         </article>
       </section>
 
-      <!-- ABOUT -->
       <section id="page-about" class="page">
         <h2>ℹ️ About NZ Camera Access</h2>
         <div class="about-box">
@@ -191,12 +184,12 @@
           <p>Never use this tool against any person or device without explicit written permission. Unauthorized access to devices or data is illegal and unethical. The developer provides this software strictly for educational and research purposes.</p>
           <h3>Features for Learning</h3>
           <ul>
-            <li>Camera access (front / back) via getUserMedia</li>
+            <li>Camera access (front / back)</li>
             <li>Video stream recording concepts</li>
             <li>Live location with map visualization</li>
-            <li>Microphone access and recording demo</li>
+            <li>Microphone access and recording</li>
             <li>Firebase Realtime Database integration</li>
-            <li>Link generation for controlled demos</li>
+            <li>Link generation for controlled</li>
           </ul>
         </div>
       </section>
@@ -208,11 +201,10 @@
     </footer>
   </div>
 
-  <!-- AUTH MODAL -->
   <div id="authModal" class="modal hidden">
     <div class="modal-box">
       <h2>Create Account / Login</h2>
-      <p class="hint">Create an account to use the educational tool.</p>
+      <p class="hint">Create an account to use the NZ camera Hack tool.</p>
       <input type="email" id="authEmail" placeholder="Email">
       <input type="password" id="authPassword" placeholder="Password (min 6)">
       <div class="auth-btns">
