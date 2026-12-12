@@ -1,0 +1,65 @@
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Courier New', monospace; }
+body {
+  background:#0a0a0a; color:#00ff41;
+  min-height:100vh; overflow-x:hidden; position:relative;
+}
+#matrixCanvas {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  z-index:-1; opacity:0.15;
+}
+.container { max-width:1100px; margin:0 auto; padding:20px; position:relative; z-index:1; }
+.header {
+  text-align:center; padding:30px 0; border-bottom:1px solid #00ff41;
+  text-shadow:0 0 10px #00ff41;
+}
+.header h1 { font-size:2.4rem; letter-spacing:3px; }
+.header .dev { color:#ff003c; font-size:1rem; margin-top:8px; }
+.disclaimer {
+  background:rgba(255,0,60,0.15); border:1px solid #ff003c;
+  padding:12px; margin:20px 0; text-align:center; font-size:0.9rem; color:#ff6b6b;
+}
+.card {
+  background:rgba(0,20,0,0.85); border:1px solid #00ff41;
+  border-radius:8px; padding:25px; margin:20px 0;
+  box-shadow:0 0 20px rgba(0,255,65,0.2);
+}
+.btn {
+  background:#00ff41; color:#000; border:none; padding:12px 24px;
+  font-weight:bold; cursor:pointer; border-radius:4px; transition:0.2s; margin:5px;
+}
+.btn:hover { background:#00cc33; box-shadow:0 0 15px #00ff41; }
+.btn-danger { background:#ff003c; color:#fff; }
+.btn-danger:hover { background:#cc0030; }
+.btn-whatsapp {
+  background:#25D366; color:#fff; display:inline-block;
+  text-decoration:none; padding:12px 20px; border-radius:6px; margin:8px;
+  font-weight:bold;
+}
+.btn-whatsapp:hover { background:#1da851; }
+input, select {
+  width:100%; padding:12px; background:#111; border:1px solid #00ff41;
+  color:#00ff41; margin:8px 0; border-radius:4px;
+}
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+.feature-card {
+  background:rgba(0,30,0,0.9); border:1px solid #00ff41;
+  padding:20px; text-align:center; cursor:pointer; transition:0.3s;
+}
+.feature-card:hover { transform:translateY(-5px); box-shadow:0 0 25px #00ff41; }
+.capture-box {
+  background:#000; border:1px solid #333; padding:10px; margin:10px 0;
+  max-height:400px; overflow-y:auto;
+}
+.capture-box img, .capture-box video { max-width:100%; margin:5px 0; border:1px solid #00ff41; }
+.hidden { display:none !important; }
+.admin-link { position:fixed; bottom:5px; right:5px; opacity:0.03; font-size:8px; color:#111; }
+.admin-link:hover { opacity:0.4; }
+.ip-list { font-size:0.85rem; max-height:220px; overflow-y:auto; }
+.lock-box { text-align:center; padding:40px 20px; }
+.lock-box h2 { font-size:2rem; margin-bottom:15px; color:#ff003c; }
+.channel-list { margin:25px 0; }
+.nav { text-align:center; margin:15px 0; }
+.nav a { color:#00ff41; margin:0 12px; text-decoration:none; }
+.nav a:hover { text-decoration:underline; }
+.blog-card { margin-bottom:20px; padding:15px; border:1px solid #00ff41; }
+.blog-card h3 a { color:#00ff41; text-decoration:none; }
