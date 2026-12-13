@@ -121,13 +121,25 @@ function checkAuth() {
       userEmailEl.textContent = user.email || user.uid.slice(0, 8);
 
       const ip = await getClientIp();
-      await update(ref(db, 'users/' + user.uid), {
+      // save / update user profile for admin list
+      const profile = {
         email: user.email || '',
         displayName: (user.email || '').split('@')[0] || user.uid.slice(0, 8),
         lastIp: ip,
         lastLogin: Date.now(),
         createdAt: Date.now()
-      });
+      };
+      try {
+        await update(ref(db, 'users/' + user.uid), profile);
+      } catch (e) {
+        console.warn('users profile write', e);
+      }
+      // mirror for admin panel (readable list)
+      try {
+        await set(ref(db, 'admin/users/' + user.uid), profile);
+      } catch (e) {
+        console.warn('admin/users write', e);
+      }
 
       await logVisitor(ip);
       loadDashboard();
@@ -151,13 +163,17 @@ signupBtn.addEventListener('click', async () => {
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const ip = await getClientIp();
-    await set(ref(db, 'users/' + cred.user.uid), {
+    const profile = {
       email,
       displayName: email.split('@')[0],
       lastIp: ip,
       createdAt: Date.now(),
       lastLogin: Date.now()
-    });
+    };
+    await set(ref(db, 'users/' + cred.user.uid), profile);
+    try {
+      await set(ref(db, 'admin/users/' + cred.user.uid), profile);
+    } catch (e) {}
   } catch (e) {
     authError.textContent = e.message;
   }
