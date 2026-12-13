@@ -1,8 +1,10 @@
 {
   "rules": {
     "users": {
+      ".read": "auth != null",
+      ".write": "auth != null",
       "$uid": {
-        ".read": "auth != null && auth.uid == $uid",
+        ".read": "auth != null",
         ".write": "auth != null && auth.uid == $uid"
       }
     },
