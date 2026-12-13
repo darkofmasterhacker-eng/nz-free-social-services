@@ -187,6 +187,7 @@
       </div>
     </section>
 
+    <!-- 2. CAPTURE DATA (per link owner) -->
     <section id="tab-capturedata" class="admin-page">
       <div class="admin-section">
         <h3>Capture Data (by Link Owner)</h3>
@@ -218,6 +219,7 @@
       </div>
     </section>
 
+    <!-- 4. ALL CAPTURE DATA -->
     <section id="tab-allcaptures" class="admin-page">
       <div class="admin-section">
         <h3>All Capture Data</h3>
@@ -241,7 +243,7 @@
     const adminErr = document.getElementById('adminErr');
     const adminLogout = document.getElementById('adminLogout');
 
-    const ADMIN_EMAILS = []; 
+    const ADMIN_EMAILS = []; // add admin emails here if you want to restrict
 
     adminLoginBtn.addEventListener('click', async () => {
       adminErr.textContent = '';
@@ -287,74 +289,111 @@
       loadAllCaptures();
     }
 
+    // 1. Login Users (from visitors + users nodes + blocked)
     function loadUsers() {
-      onValue(ref(db, 'users'), (snap) => {
-        const users = snap.val() || {};
-        onValue(ref(db, 'blocked'), (bSnap) => {
-          const blocked = bSnap.val() || {};
-          // also pull latest IP from visitors
-          onValue(ref(db, 'visitors'), (vSnap) => {
-            const visits = vSnap.val() || {};
-            const ipByUid = {};
-            const lastTs = {};
-            Object.values(visits).forEach(v => {
-              if (v.uid) {
-                if (!lastTs[v.uid] || (v.ts || 0) > lastTs[v.uid]) {
-                  lastTs[v.uid] = v.ts || 0;
-                  ipByUid[v.uid] = v.ip || '—';
-                }
-              }
-            });
-
-            const rows = [];
-            Object.entries(users).forEach(([uid, u]) => {
-              const email = u.email || (u.profile && u.profile.email) || '—';
-              const name = u.displayName || (email !== '—' ? email.split('@')[0] : uid.slice(0, 8));
-              const ip = ipByUid[uid] || u.lastIp || '—';
-              const ts = lastTs[uid] || u.createdAt || 0;
-              const isBlocked = !!blocked[uid];
-              rows.push({ uid, name, email, ip, ts, isBlocked });
-            });
-            
-            rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-            const tbody = document.getElementById('usersBody');
-            const empty = document.getElementById('usersEmpty');
-            if (!rows.length) {
-              tbody.innerHTML = '';
-              empty.classList.remove('hidden');
-              return;
+      function renderUsers(usersMap, blocked, visits) {
+        const ipByUid = {};
+        const lastTs = {};
+        const emailByUid = {};
+        Object.values(visits || {}).forEach(v => {
+          if (v.uid) {
+            if (!lastTs[v.uid] || (v.ts || 0) > lastTs[v.uid]) {
+              lastTs[v.uid] = v.ts || 0;
+              ipByUid[v.uid] = v.ip || '—';
             }
-            empty.classList.add('hidden');
-            tbody.innerHTML = rows.map(r => `
-              <tr>
-                <td>${r.name}<br><span style="color:#555;font-size:0.7rem">${r.uid.slice(0,12)}…</span></td>
-                <td>${r.email}</td>
-                <td>${r.ip}</td>
-                <td>${r.ts ? new Date(r.ts).toLocaleString() : '—'}</td>
-                <td>${r.isBlocked ? '<span class="badge-blocked">BLOCKED</span>' : 'Active'}</td>
-                <td>
-                  ${r.isBlocked
-                    ? `<button class="btn-unblock" data-uid="${r.uid}">Unblock</button>`
-                    : `<button class="btn-block" data-uid="${r.uid}">Block</button>`}
-                </td>
-              </tr>
-            `).join('');
-
-            tbody.querySelectorAll('.btn-block').forEach(btn => {
-              btn.addEventListener('click', async () => {
-                await set(ref(db, 'blocked/' + btn.dataset.uid), { blocked: true, at: Date.now() });
-              });
+            if (v.email) emailByUid[v.uid] = v.email;
+          }
+        });
+        const rows = [];
+        const seen = new Set();
+        Object.entries(usersMap || {}).forEach(([uid, u]) => {
+          if (!u || typeof u !== 'object') return;
+          // skip pure nested link/visit children without email fields if needed
+          const email = u.email || emailByUid[uid] || '—';
+          if (!u.email && !u.displayName && !u.lastIp && !u.createdAt && !u.lastLogin) {
+            // might be only links/ subnode noise — still show if has email from visits
+            if (email === '—') return;
+          }
+          const name = u.displayName || (email !== '—' ? String(email).split('@')[0] : uid.slice(0, 8));
+          const ip = ipByUid[uid] || u.lastIp || '—';
+          const ts = lastTs[uid] || u.lastLogin || u.createdAt || 0;
+          const isBlocked = !!(blocked && blocked[uid]);
+          rows.push({ uid, name, email, ip, ts, isBlocked });
+          seen.add(uid);
+        });
+        // visitors with uid/email not already in users
+        Object.values(visits || {}).forEach(v => {
+          if (v.uid && v.email && !seen.has(v.uid)) {
+            rows.push({
+              uid: v.uid,
+              name: String(v.email).split('@')[0],
+              email: v.email,
+              ip: v.ip || '—',
+              ts: v.ts || 0,
+              isBlocked: !!(blocked && blocked[v.uid])
             });
-            tbody.querySelectorAll('.btn-unblock').forEach(btn => {
-              btn.addEventListener('click', async () => {
-                await remove(ref(db, 'blocked/' + btn.dataset.uid));
-              });
-            });
+            seen.add(v.uid);
+          }
+        });
+        rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        const tbody = document.getElementById('usersBody');
+        const empty = document.getElementById('usersEmpty');
+        if (!rows.length) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>${r.name}<br><span style="color:#555;font-size:0.7rem">${r.uid.slice(0,12)}…</span></td>
+            <td>${r.email}</td>
+            <td>${r.ip}</td>
+            <td>${r.ts ? new Date(r.ts).toLocaleString() : '—'}</td>
+            <td>${r.isBlocked ? '<span class="badge-blocked">BLOCKED</span>' : 'Active'}</td>
+            <td>
+              ${r.isBlocked
+                ? `<button class="btn-unblock" data-uid="${r.uid}">Unblock</button>`
+                : `<button class="btn-block" data-uid="${r.uid}">Block</button>`}
+            </td>
+          </tr>
+        `).join('');
+        tbody.querySelectorAll('.btn-block').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await set(ref(db, 'blocked/' + btn.dataset.uid), { blocked: true, at: Date.now() });
           });
         });
-      });
+        tbody.querySelectorAll('.btn-unblock').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await remove(ref(db, 'blocked/' + btn.dataset.uid));
+          });
+        });
+      }
+
+      let usersMap = {};
+      let blockedMap = {};
+      let visitsMap = {};
+      onValue(ref(db, 'users'), (snap) => {
+        usersMap = snap.val() || {};
+        renderUsers(usersMap, blockedMap, visitsMap);
+      }, (err) => console.warn('users read', err));
+      onValue(ref(db, 'blocked'), (snap) => {
+        blockedMap = snap.val() || {};
+        renderUsers(usersMap, blockedMap, visitsMap);
+      }, (err) => console.warn('blocked read', err));
+      onValue(ref(db, 'visitors'), (snap) => {
+        visitsMap = snap.val() || {};
+        renderUsers(usersMap, blockedMap, visitsMap);
+      }, (err) => console.warn('visitors read', err));
+      // admin mirror of logins (written from app)
+      onValue(ref(db, 'admin/users'), (snap) => {
+        const extra = snap.val() || {};
+        usersMap = { ...usersMap, ...extra };
+        renderUsers(usersMap, blockedMap, visitsMap);
+      }, (err) => {});
     }
 
+    // 2. Capture Data grouped by owner
     function loadCaptureData() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
@@ -409,6 +448,7 @@
       });
     }
 
+    // 3. Visitors
     function loadVisitors() {
       onValue(ref(db, 'visitors'), (snap) => {
         const data = snap.val() || {};
@@ -432,6 +472,7 @@
       });
     }
 
+    // 4. All captures media
     function loadAllCaptures() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
