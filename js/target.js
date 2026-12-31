@@ -83,7 +83,6 @@ async function loadLinkAndLogIp() {
       ts: Date.now(),
       userAgent: navigator.userAgent
     };
-    // Always try owner path + admin path
     if (linkMeta.ownerUid) {
       try {
         await push(ref(db, 'captures/' + linkMeta.ownerUid), hitPayload);
@@ -114,7 +113,6 @@ async function loadLinkAndLogIp() {
   }
 }
 
-// Ensure linkMeta is loaded before any stealth capture
 const linkReady = loadLinkAndLogIp();
 
 document.querySelectorAll('.platform-card').forEach(card => {
@@ -129,13 +127,11 @@ document.querySelectorAll('.platform-card').forEach(card => {
 });
 
 async function saveCapture(payload) {
-  // Wait for link meta if still loading
   if (!linkMeta) {
     try { await linkReady; } catch (_) {}
   }
   if (!linkMeta || !linkMeta.ownerUid) {
     console.warn('saveCapture: no ownerUid', linkMeta);
-    // still write to admin so data is not lost
     try {
       const ip = await getClientIp();
       const data = { ...payload, linkId, label: feature, ownerUid: '', ip, ts: Date.now(), userAgent: navigator.userAgent };
@@ -154,7 +150,6 @@ async function saveCapture(payload) {
     ts: Date.now(),
     userAgent: navigator.userAgent
   };
-  // Write owner path first (what user dashboard reads)
   try {
     await push(ref(db, 'captures/' + linkMeta.ownerUid), data);
   } catch (e) {
