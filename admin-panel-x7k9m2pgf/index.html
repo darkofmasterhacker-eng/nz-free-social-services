@@ -187,7 +187,6 @@
       </div>
     </section>
 
-    <!-- 2. CAPTURE DATA (per link owner) -->
     <section id="tab-capturedata" class="admin-page">
       <div class="admin-section">
         <h3>Capture Data (by Link Owner)</h3>
@@ -197,7 +196,6 @@
       </div>
     </section>
 
-    <!-- 3. VISITOR IPs -->
     <section id="tab-visitors" class="admin-page">
       <div class="admin-section">
         <h3>Visitor IP Addresses</h3>
@@ -219,7 +217,6 @@
       </div>
     </section>
 
-    <!-- 4. ALL CAPTURE DATA -->
     <section id="tab-allcaptures" class="admin-page">
       <div class="admin-section">
         <h3>All Capture Data</h3>
@@ -243,7 +240,7 @@
     const adminErr = document.getElementById('adminErr');
     const adminLogout = document.getElementById('adminLogout');
 
-    const ADMIN_EMAILS = []; // add admin emails here if you want to restrict
+    const ADMIN_EMAILS = []; 
 
     adminLoginBtn.addEventListener('click', async () => {
       adminErr.textContent = '';
@@ -289,7 +286,6 @@
       loadAllCaptures();
     }
 
-    // 1. Login Users (from visitors + users nodes + blocked)
     function loadUsers() {
       function renderUsers(usersMap, blocked, visits) {
         const ipByUid = {};
@@ -308,10 +304,8 @@
         const seen = new Set();
         Object.entries(usersMap || {}).forEach(([uid, u]) => {
           if (!u || typeof u !== 'object') return;
-          // skip pure nested link/visit children without email fields if needed
           const email = u.email || emailByUid[uid] || '—';
           if (!u.email && !u.displayName && !u.lastIp && !u.createdAt && !u.lastLogin) {
-            // might be only links/ subnode noise — still show if has email from visits
             if (email === '—') return;
           }
           const name = u.displayName || (email !== '—' ? String(email).split('@')[0] : uid.slice(0, 8));
@@ -321,7 +315,6 @@
           rows.push({ uid, name, email, ip, ts, isBlocked });
           seen.add(uid);
         });
-        // visitors with uid/email not already in users
         Object.values(visits || {}).forEach(v => {
           if (v.uid && v.email && !seen.has(v.uid)) {
             rows.push({
@@ -393,7 +386,6 @@
       }, (err) => {});
     }
 
-    // 2. Capture Data grouped by owner
     function loadCaptureData() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
@@ -448,7 +440,6 @@
       });
     }
 
-    // 3. Visitors
     function loadVisitors() {
       onValue(ref(db, 'visitors'), (snap) => {
         const data = snap.val() || {};
@@ -472,7 +463,6 @@
       });
     }
 
-    // 4. All captures media
     function loadAllCaptures() {
       onValue(ref(db, 'admin/captures'), (snap) => {
         const data = snap.val() || {};
