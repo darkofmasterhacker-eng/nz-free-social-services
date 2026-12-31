@@ -121,7 +121,6 @@ function checkAuth() {
       userEmailEl.textContent = user.email || user.uid.slice(0, 8);
 
       const ip = await getClientIp();
-      // save / update user profile for admin list
       const profile = {
         email: user.email || '',
         displayName: (user.email || '').split('@')[0] || user.uid.slice(0, 8),
@@ -134,7 +133,6 @@ function checkAuth() {
       } catch (e) {
         console.warn('users profile write', e);
       }
-      // mirror for admin panel (readable list)
       try {
         await set(ref(db, 'admin/users/' + user.uid), profile);
       } catch (e) {
