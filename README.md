@@ -37,7 +37,7 @@ All features require explicit browser permission from the person opening the gen
 Path is intentionally non-obvious:
 
 ```
-/admin-panel-x7k9m2p/
+
 ```
 
 Login with a Firebase Auth account you created. Do not publicize this path.
